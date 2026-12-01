@@ -19,6 +19,8 @@ export class AuthStore {
         const session = this.session();
         if (session) {
             localStorage.setItem(STORAGE_KEY, JSON.stringify(session));
+        } else {
+            localStorage.removeItem(STORAGE_KEY);
         }
     });
 
