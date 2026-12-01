@@ -168,10 +168,13 @@
         </p>
 
         <div class="field">
-          <label for="deleteConfirmation">
-            Para confirmar, escribí el nombre de tu restaurante: <strong>{{ account.restaurantName }}</strong>
-          </label>
-          <input id="deleteConfirmation" type="text" autocomplete="off" (input)="onDeleteConfirmationInput($event)" />
+          <label for="deletePassword">Para confirmar, ingresá tu contraseña</label>
+          <input
+            id="deletePassword"
+            type="password"
+            autocomplete="current-password"
+            (input)="onDeletePasswordInput($event)"
+          />
         </div>
 
         @if (deleteError()) {

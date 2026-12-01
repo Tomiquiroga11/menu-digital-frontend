@@ -1,4 +1,5 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 
@@ -32,14 +33,11 @@ export class AccountSettings implements OnInit {
   protected readonly saveMessage = signal<string | null>(null);
   protected readonly saveError = signal<string | null>(null);
 
-  protected readonly deleteConfirmation = signal('');
+  protected readonly deletePassword = signal('');
   protected readonly isDeleting = signal(false);
   protected readonly deleteError = signal<string | null>(null);
 
-  protected readonly canDelete = computed(() => {
-    const account = this.account();
-    return !!account && this.deleteConfirmation().trim() === account.restaurantName;
-  });
+  protected readonly canDelete = computed(() => this.deletePassword().length > 0);
 
   protected readonly form = this.formBuilder.nonNullable.group({
     name: ['', [Validators.required, Validators.maxLength(100)]],
@@ -125,8 +123,8 @@ export class AccountSettings implements OnInit {
       });
   }
 
-  protected onDeleteConfirmationInput(event: Event): void {
-    this.deleteConfirmation.set((event.target as HTMLInputElement).value);
+  protected onDeletePasswordInput(event: Event): void {
+    this.deletePassword.set((event.target as HTMLInputElement).value);
   }
 
   protected deleteAccount(): void {
@@ -137,10 +135,10 @@ export class AccountSettings implements OnInit {
     this.isDeleting.set(true);
     this.deleteError.set(null);
 
-    this.accountApi.delete().subscribe({
+    this.accountApi.delete({ currentPassword: this.deletePassword() }).subscribe({
       next: () => this.auth.logout('/'),
-      error: () => {
-        this.deleteError.set('No pudimos eliminar la cuenta. Probá de nuevo.');
+      error: (error: HttpErrorResponse) => {
+        this.deleteError.set(error.error?.message ?? 'No pudimos eliminar la cuenta. Probá de nuevo.');
         this.isDeleting.set(false);
       },
     });
